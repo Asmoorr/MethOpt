@@ -20,6 +20,7 @@
 
 [![Работа 1 — Симплекс-метод](https://img.shields.io/badge/01_·_Симплекс--метод-8B5CF6?style=for-the-badge)](lab01/README.md)
 [![Работа 2 — Метод ломаных](https://img.shields.io/badge/02_·_Метод_ломаных-14B8A6?style=for-the-badge)](lab02/README.md)
+[![Работа 3 — Метод Лагранжа](https://img.shields.io/badge/03_·_Метод_Лагранжа-D99A32?style=for-the-badge)](lab03/README.md)
 
 </div>
 
@@ -27,6 +28,7 @@
 | --- | --- | --- |
 | [💜 Симплекс-метод](lab01/README.md) | Линейное программирование, вариант 11. Двухфазный метод и сравнение с SciPy. | [PDF](<lab01/report/Трикула симплекс вариант 11 итоговый.pdf>) |
 | [🩵 Метод ломаных](lab02/README.md) | Глобальная минимизация методом Пиявского. Пример на функции Растригина. | [PDF](<lab02/report/Трикула метод ломаных.pdf>) |
+| [🧡 Метод Лагранжа](lab03/README.md) | Условные экстремумы с ограничениями-равенствами. Общий символьный решатель и вариант 11. | [PDF](<lab03/report/Трикула метод Лагранжа вариант 11 итоговый.pdf>) |
 
 ### Быстрый старт
 
@@ -50,6 +52,13 @@ Copy-Item lab02/.env.example lab02/.env
 
 ```powershell
 poetry run python lab02/src/main.py
+```
+
+**Работа 3:** при первой настройке создайте `lab03/.env` из образца:
+
+```powershell
+Copy-Item lab03/.env.example lab03/.env
+poetry run python lab03/src/main.py
 ```
 
 Параметры и особенности запуска описаны в README каждой работы.

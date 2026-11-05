@@ -2,7 +2,7 @@
 name = "methopt"
 version = "0.1.0"
 readme = "README.md"
-description = "Учебные работы по методам оптимизации: линейное программирование и симплекс-метод."
+description = "Учебные работы по методам оптимизации: симплекс-метод, метод ломаных и множители Лагранжа."
 authors = [
     {name = "asmoorr",email = "90kidex90@gmail.com"}
 ]
@@ -13,7 +13,8 @@ dependencies = [
     "rich (>=15.0.0,<16.0.0)",
     "scipy-stubs (>=1.18.1,<1.19.0)",
     "matplotlib (>=3.11.2,<4.0.0)",
-    "python-dotenv (>=1.2.4,<2.0.0)"
+    "python-dotenv (>=1.2.4,<2.0.0)",
+    "sympy (>=1.14.0,<2.0.0)"
 ]
 
 
