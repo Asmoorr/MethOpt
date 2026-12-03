@@ -1,0 +1,79 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontColor #17212D
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #223042
+skinparam ArrowColor #223042
+skinparam nodesep 22
+skinparam ranksep 23
+skinparam linetype ortho
+hide circle
+hide empty members
+
+class BellmanSolver #White;header:LightBlue {
+    +solve(problem: AllocationProblem): Solution
+}
+
+class AllocationProblem {
+    resource: int
+    stages: tuple<AllocationStage>
+    sense: "max" | "min"
+    active_bounds: tuple<int, int> | None
+}
+
+class AllocationStage {
+    name: str
+    rewards: tuple<Reward>
+    allowed: tuple<int>
+}
+
+class Solution {
+    status: "optimal" | "infeasible"
+    value: Fraction | None
+    allocation: tuple<int> | None
+    history: tuple<Step>
+    plan: tuple<PlanStep>
+}
+
+class Step {
+    number: int
+    state: State
+    transitions: tuple<Transition>
+    value: Fraction | None
+    optimal_allocations: tuple<int>
+}
+
+class PlanStep {
+    number: int
+    state: State
+    transition: Transition
+}
+
+class Transition {
+    allocation: int
+    reward: Fraction
+    next_state: State
+    continuation: Fraction | None
+    total: Fraction | None
+}
+
+class State {
+    remaining: int
+    active: int
+}
+
+BellmanSolver ..> AllocationProblem
+BellmanSolver ..> Solution
+AllocationProblem --> AllocationStage
+Solution --> Step
+Solution --> PlanStep
+Step --> Transition
+PlanStep --> Transition
+Transition -right-> State
+@enduml
+
+

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="686" height="587" viewBox="0 0 686 587" role="img" aria-labelledby="title">
+<title id="title">Псевдокод метода Беллмана</title>
+<rect width="686" height="587" fill="#ffffff"/>
+<text x="16" y="33" fill="#221d1a" font-family="Arial" font-size="24" font-weight="700">Псевдокод метода Беллмана</text>
+<rect x="16" y="53" width="654" height="522" rx="7" fill="#f7efe0" stroke="#ded0ba"/>
+<path d="M56 91 V562" stroke="#ded0ba"/>
+<g fill="#221d1a" font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+<text x="69" y="80" font-size="16" font-weight="700">solve(problem)</text>
+<text x="46" y="104" text-anchor="end" fill="#685e51">1</text>
+<text x="69" y="104">R ← problem.resource&#160;&#160;<tspan fill="#63564a"># общий запас</tspan></text>
+<text x="46" y="122" text-anchor="end" fill="#685e51">2</text>
+<text x="69" y="122">n ← число направлений</text>
+<text x="46" y="140" text-anchor="end" fill="#685e51">3</text>
+<text x="69" y="140">V ← пустая таблица&#160;&#160;<tspan fill="#63564a"># отсутствующая запись означает None</tspan></text>
+<text x="46" y="176" text-anchor="end" fill="#685e51">4</text>
+<text x="69" y="176"><tspan fill="#63564a"># s — остаток, a — сколько направлений уже получили ресурс.</tspan></text>
+<text x="46" y="194" text-anchor="end" fill="#685e51">5</text>
+<text x="69" y="194"><tspan fill="#63564a"># a ∈ 0…H, где H — верхняя граница. Без ограничений a = 0.</tspan></text>
+<text x="46" y="212" text-anchor="end" fill="#685e51">6</text>
+<text x="69" y="212">V[n + 1, 0, a] ← 0 для каждого допустимого итогового a</text>
+<text x="46" y="248" text-anchor="end" fill="#685e51">7</text>
+<text x="69" y="248"><tspan fill="#63564a"># Обратный проход</tspan></text>
+<text x="46" y="266" text-anchor="end" fill="#685e51">8</text>
+<text x="69" y="266">для k от n до 1:</text>
+<text x="46" y="284" text-anchor="end" fill="#685e51">9</text>
+<text x="91" y="284">для каждого состояния (s, a):&#160;&#160;<tspan fill="#63564a"># на шаге 1 только (R, 0)</tspan></text>
+<text x="46" y="302" text-anchor="end" fill="#685e51">10</text>
+<text x="113" y="302">для каждого допустимого u ≤ s:&#160;&#160;<tspan fill="#63564a"># на шаге n только u = s</tspan></text>
+<text x="46" y="320" text-anchor="end" fill="#685e51">11</text>
+<text x="135" y="320">a′ ← a + 1, если u &gt; 0 и ведём счёт, иначе a</text>
+<text x="46" y="338" text-anchor="end" fill="#685e51">12</text>
+<text x="135" y="338">продолжение ← V[k + 1, s − u, a′]</text>
+<text x="46" y="356" text-anchor="end" fill="#685e51">13</text>
+<text x="135" y="356">если продолжение существует:</text>
+<text x="46" y="374" text-anchor="end" fill="#685e51">14</text>
+<text x="157" y="374">оценка ← rₖ(u) + продолжение&#160;&#160;<tspan fill="#63564a"># вклад + остаток цели</tspan></text>
+<text x="46" y="392" text-anchor="end" fill="#685e51">15</text>
+<text x="157" y="392">обновить V[k, s, a] и выбор u по цели min или max</text>
+<text x="46" y="410" text-anchor="end" fill="#685e51">16</text>
+<text x="157" y="410"><tspan fill="#63564a"># При равенстве оценок сохраняем все лучшие u.</tspan></text>
+<text x="46" y="446" text-anchor="end" fill="#685e51">17</text>
+<text x="69" y="446"><tspan fill="#63564a"># Прямой проход</tspan></text>
+<text x="46" y="464" text-anchor="end" fill="#685e51">18</text>
+<text x="69" y="464">если V[1, R, 0] отсутствует: вернуть «Нет решения»</text>
+<text x="46" y="482" text-anchor="end" fill="#685e51">19</text>
+<text x="69" y="482">(s, a) ← (R, 0)</text>
+<text x="46" y="500" text-anchor="end" fill="#685e51">20</text>
+<text x="69" y="500">для k от 1 до n:</text>
+<text x="46" y="518" text-anchor="end" fill="#685e51">21</text>
+<text x="91" y="518">u ← наименьшее из лучших выделений для (k, s, a)</text>
+<text x="46" y="536" text-anchor="end" fill="#685e51">22</text>
+<text x="91" y="536">записать u в план и обновить s и a по тому же правилу</text>
+<text x="46" y="554" text-anchor="end" fill="#685e51">23</text>
+<text x="69" y="554">вернуть V[1, R, 0] и план</text>
+</g></svg>
