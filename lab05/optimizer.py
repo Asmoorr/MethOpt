@@ -2,20 +2,24 @@
 
 from collections.abc import Iterable
 
-from lab05.src.models import Bounds, LegacyResult, Objective, OptimizationProblem
-from lab05.src.optimizer import OptimizationSolver
+if __package__:
+    from .src.models import Bounds, LegacyResult, Objective, OptimizationProblem
+    from .src.optimizer import OptimizationSolver
+else:
+    from src.models import Bounds, LegacyResult, Objective, OptimizationProblem
+    from src.optimizer import OptimizationSolver
 
 
 def optimize(
     f: Objective, bounds: Bounds, max_nfe: int = 10000, seed: int | None = None,
     constraints: Iterable[Objective] | None = None, **params: object,
 ) -> LegacyResult:
-    """Запускает гибрид v0 с общим бюджетом вычислений цели.
+    """Запускает гибрид v4 с общим бюджетом вычислений цели.
 
     Дополнительные именованные аргументы принимаются для совместимости.
     """
     problem = OptimizationProblem(f, bounds, constraints)
-    return OptimizationSolver(max_nfe, seed).solve(problem).as_dict()
+    return OptimizationSolver(max_nfe, seed, version=4).solve(problem).as_dict()
 
 
 def optimize_de(

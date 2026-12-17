@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 660" role="img" aria-labelledby="title desc">
+  <title id="title">Блок-схема гибридного метода v4</title>
+  <desc id="desc">Глобальный поиск пополняет архив, затем запускается двумерный Нелдер — Мид. Четыре локальных решения позволяют построить и проверить модель долины. Если модель принята, вдоль неё запускается одномерный поиск. Затем выполняется до трёх перезапусков. Общий лимит действует на всех этапах.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#454b53"/>
+    </marker>
+  </defs>
+  <rect width="720" height="660" fill="#fff"/>
+  <g fill="#fff" stroke="#454b53" stroke-width="1.4">
+    <rect x="170" y="12" width="230" height="32" rx="16"/>
+    <rect x="120" y="63" width="330" height="52"/>
+    <rect x="120" y="135" width="330" height="40"/>
+    <rect x="120" y="195" width="330" height="40"/>
+    <path d="M285 257 450 288 285 319 120 288Z"/>
+    <rect x="120" y="345" width="330" height="38"/>
+    <path d="M285 402 450 433 285 464 120 433Z"/>
+    <rect x="120" y="492" width="330" height="38" fill="#edf5fa" stroke="#0072b2"/>
+    <rect x="120" y="553" width="330" height="38"/>
+    <rect x="170" y="614" width="230" height="34" rx="17"/>
+  </g>
+  <g fill="none" stroke="#454b53" stroke-width="1.4" marker-end="url(#arrow)">
+    <path d="M285 44V62"/>
+    <path d="M285 115V134"/>
+    <path d="M285 175V194"/>
+    <path d="M285 235V256"/>
+    <path d="M285 319V344"/>
+    <path d="M285 383V401"/>
+    <path d="M285 464V491"/>
+    <path d="M285 530V552"/>
+    <path d="M285 591V613"/>
+    <path d="M450 288H510V572H451"/>
+    <path d="M450 433H509"/>
+    <path d="M650 130V631H401" stroke-dasharray="5 4"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="16" fill="#20252b" text-anchor="middle">
+    <text x="285" y="34">Начало</text>
+    <text x="285" y="85">Дифференциальная эволюция</text>
+    <text x="285" y="105" font-size="14">Пополнять архив до 6 000 вычислений</text>
+    <text x="285" y="160">Запустить NM из 1–4 точек архива</text>
+    <text x="285" y="220">Продолжить поиск лучшим симплексом</text>
+    <text x="285" y="293">Есть четыре решения?</text>
+    <text x="285" y="369">Построить модель долины</text>
+    <text x="285" y="438">Пригодна ли модель?</text>
+    <text x="285" y="516">Одномерный NM вдоль долины</text>
+    <text x="285" y="577">До трёх перезапусков NM</text>
+    <text x="285" y="636">Вернуть лучший результат</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#454b53">
+    <text x="297" y="337">Да</text>
+    <text x="297" y="483">Да</text>
+    <text x="466" y="281">Нет</text>
+    <text x="466" y="426">Нет</text>
+    <text x="564" y="83">Общий лимит</text>
+    <text x="564" y="103">10 000 вызовов</text>
+    <text x="564" y="123">на всех этапах</text>
+  </g>
+</svg>

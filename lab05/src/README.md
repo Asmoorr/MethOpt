@@ -42,13 +42,13 @@ poetry run python -m lab05.src.compare_versions
 
 ## Структура кода
 
-- `optimizer.py` предоставляет `optimize`, `optimize_de` и `optimize_nm`. В `src/variants.py` аргумент `version` выбирает v1–v4.
+- `optimizer.py` предоставляет `optimize` (v4), `optimize_de` и `optimize_nm`. В `src/variants.py` аргумент `version` выбирает v0–v4.
 - `src/models.py` хранит постановку, состояние запуска и снимок результата. `src/optimizer.py` реализует методы и создаёт новое состояние при каждом вызове `solve()`.
 - `src/problems.py` задаёт общие функции, границы и эталонные значения.
 - `src/benchmark.py`, `src/compare_scipy.py` и `src/compare_versions.py` запускаются из корня репозитория как модули пакета `lab05.src`.
 - `src/experiments.py` содержит общие настройки, счётчик и запись CSV. `src/console_tables.py` формирует сводки Rich, а `src/plotting.py` строит графики.
 
-Пример запуска базового гибрида:
+Пример запуска гибрида v4:
 
 ```python
 from lab05.optimizer import optimize

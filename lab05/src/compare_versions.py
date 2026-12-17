@@ -53,9 +53,9 @@ def measure(
 def main() -> None:
     """Сравнивает v0–v4 и подтверждает совпадение фазы DE у v0 и v4."""
     solvers: tuple[SolverCall, ...] = (
-        optimize, partial(variants.optimize, version=1),
+        partial(variants.optimize, version=0), partial(variants.optimize, version=1),
         partial(variants.optimize, version=2), partial(variants.optimize, version=3),
-        partial(variants.optimize, version=4),
+        optimize,
     )
     rows: list[dict[str, object]] = []
     summary_rows: list[dict[str, object]] = []
