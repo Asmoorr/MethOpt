@@ -10,7 +10,7 @@ from lab05.optimizer import optimize, optimize_de, optimize_nm
 
 from .console_tables import GroupSummary, print_summary, summarize
 from .experiments import (
-    BUDGET, SEEDS, BenchmarkRow, CountedObjective, write_csv,
+    BUDGET, SEEDS, BenchmarkRow, CountedObjective, write_results,
 )
 from .models import Bounds, LegacyResult, Objective
 from .problems import CASES
@@ -75,7 +75,7 @@ def main() -> None:
                 [1000 * row["seconds"] for row in group],
             )))
     print_summary("Сравнение со SciPy", summaries)
-    write_csv("scipy_comparison.csv", rows)
+    write_results({"Сравнение со SciPy": rows})
 
 
 if __name__ == "__main__":

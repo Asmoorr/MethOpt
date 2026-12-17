@@ -44,14 +44,26 @@ def plot_bukin(rows: list[BenchmarkRow], traces: dict[str, LegacyResult]) -> Non
     curve.annotate("Начало локального поиска", (switch, 0.95),
                    xycoords=("data", "axes fraction"), xytext=(4, 0),
                    textcoords="offset points", color="#41464D", va="center")
+    best_positive = min(value for trace in traces.values() for value in trace["history"] if value > 0)
     curve.set(xlabel="Число вычислений функции (NFE)", ylabel=r"Лучшее значение $f$",
-              xlim=(0, 10000), ylim=(1e-8, 1e4))
+              xlim=(0, max(trace["nfe"] for trace in traces.values())),
+              ylim=(min(1e-8, best_positive / 2), 1e4))
     curve.legend(loc="lower left", frameon=False)
     for panel, title in zip((errors, curve), ("a   Ошибки за 30 запусков", "b   Сходимость при seed = 0")):
         panel.set_yscale("log")
         panel.set_title(title, loc="left", fontsize=8, weight="bold")
         panel.axhline(SUCCESS_THRESHOLD, color="#787E86", ls="--", lw=0.65, zorder=0)
     save(figure, "convergence")
+
+    figure, panel = plt.subplots(figsize=(6, 2.8), layout="constrained")
+    panel.boxplot([
+        [r["error"] for r in rows if r["function"] == "Bukin" and r["method"] == method]
+        for method in STYLES
+    ], tick_labels=[style[0] for style in STYLES.values()])
+    panel.set(yscale="log", ylabel="Абсолютная ошибка")
+    panel.axhline(SUCCESS_THRESHOLD, color="#787E86", lw=0.65, ls="--")
+    figure.savefig(OUTPUT_DIR.parent.parent / "report" / "errors-boxplot.svg")
+    plt.close(figure)
 
     figure, panels = plt.subplots(1, 3, figsize=(7, 2.25), layout="constrained")
     _, _, (xb, yb), _ = CASES[0]

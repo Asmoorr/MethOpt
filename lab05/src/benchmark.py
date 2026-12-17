@@ -5,14 +5,14 @@ from time import perf_counter
 from lab05.optimizer import optimize, optimize_de, optimize_nm
 
 from .console_tables import GroupSummary, print_summary, summarize
-from .experiments import SEEDS, BenchmarkRow, write_csv
+from .experiments import SEEDS, BenchmarkRow, write_results
 from .models import LegacyResult
 from .plotting import plot_bukin
 from .problems import CASES
 
 
 def main() -> None:
-    """Запускает бенчмарк, записывает CSV и строит графики Букина."""
+    """Запускает бенчмарк, обновляет книгу Excel и строит графики Букина."""
     rows: list[BenchmarkRow] = []
     traces: dict[str, LegacyResult] = {}
     summaries: list[tuple[str, str, GroupSummary]] = []
@@ -41,7 +41,7 @@ def main() -> None:
                 [1000 * row["seconds"] for row in group],
             )))
     print_summary("Бенчмарк собственных методов", summaries)
-    write_csv("results.csv", rows)
+    write_results({"Бенчмарк": rows})
     plot_bukin(rows, traces)
 
 

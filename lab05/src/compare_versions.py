@@ -9,12 +9,13 @@ from lab05.optimizer import optimize
 from . import variants
 from .console_tables import GroupSummary, print_summary, summarize
 from .experiments import (
-    BUDGET, SEEDS, CountedObjective, SolverCall, write_csv as save,
+    BUDGET, SEEDS, CountedObjective, SolverCall, write_results,
 )
 from .models import Bounds, Objective
+from .optimizer import V4_DE_PERCENT
 from .problems import CASES
 
-DE_PREFIX_NFE = 6000
+DE_PREFIX_NFE = BUDGET * V4_DE_PERCENT // 100
 
 
 class VersionRun(TypedDict):
@@ -92,8 +93,7 @@ def main() -> None:
                 "mean_nfe": statistics.mean_nfe,
             })
     print_summary("Сравнение версий гибрида", summaries)
-    save("versions.csv", rows)
-    save("versions_summary.csv", summary_rows)
+    write_results({"Версии": rows, "Сводка версий": summary_rows})
 
 
 if __name__ == "__main__":

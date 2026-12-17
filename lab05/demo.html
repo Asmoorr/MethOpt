@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛР5 · Как работают DE и Нелдер — Мид</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#182632;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 20px}h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0 0 12px}
+h2{font-size:21px;margin:0}p{margin:10px 0}.intro{max-width:760px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+section{background:white;border:1px solid #d6dfe3;border-radius:12px;padding:18px;min-width:0}
+canvas{display:block;width:100%;height:auto;margin:14px 0 10px;border:1px solid #d6dfe3;border-radius:6px}
+button{font:inherit;border:1px solid #b5c5ce;background:white;color:#182632;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:first-child{background:#145e76;color:white;border-color:#145e76}button:disabled{opacity:.5;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:8px}.status{min-height:8em;font-size:14px}.legend{font-size:13px;color:#425665}
+.blue{color:#176682}.orange{color:#a34817}.purple{color:#694595}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Два алгоритма минимизации</h1>
+<p class="intro">Обе панели показывают одну функцию f(x, y) = (x − 1)² + 3(y + 0,5 − 0,4(x − 1))². Эллипсы соединяют точки с одинаковым значением функции. Минимум отмечен крестом в точке (1; −0,5). Нажимай «Шаг», чтобы проследить решения алгоритмов.</p>
+<div class="grid">
+<section id="de">
+<h2>Дифференциальная эволюция</h2>
+<p>Один шаг строит и проверяет кандидата для одной точки популяции.</p>
+<canvas width="520" height="360" role="img" aria-label="Линии уровня, популяция и построение кандидата DE"></canvas>
+<p class="legend"><span class="blue">● Популяция</span> · <span class="purple">◇ Мутант v</span> · <span class="orange">■ Кандидат u</span></p>
+<div class="controls"><button type="button">Шаг</button><button type="button">Запустить</button><button type="button">Сбросить</button></div>
+<p class="status" aria-live="polite"></p>
+</section>
+<section id="nm">
+<h2>Метод Нелдера — Мида</h2>
+<p>Один шаг показывает проверенные точки и обновляет треугольник.</p>
+<canvas width="520" height="360" role="img" aria-label="Линии уровня, предыдущий и новый симплексы"></canvas>
+<p class="legend"><span class="blue">━ Новый симплекс</span> · ┄ Предыдущий · <span class="orange">■ Пробные точки</span></p>
+<div class="controls"><button type="button">Шаг</button><button type="button">Запустить</button><button type="button">Сбросить</button></div>
+<p class="status" aria-live="polite"></p>
+</section>
+</div>
+</main>
+<script>
+const blue = '#176682', orange = '#a34817', purple = '#694595', gray = '#738490';
+const f = ([x,y]) => (x-1)**2 + 3*(y+.5-.4*(x-1))**2;
+const best = points => points.reduce((a,b) => f(a)<f(b) ? a : b);
+const line = (a,b,t) => a.map((value,i) => value+t*(b[i]-value));
+const fmt = value => value.toLocaleString('ru-RU',{maximumSignificantDigits:4});
+const coords = point => '('+point.map(fmt).join('; ')+')';
+const initial = [[-3.8,2],[-2,-1.7],[3.6,2.1],[-.4,2.7],[3.7,-2.5],[1.8,-1.7],[-2.8,.4],[.6,1.8]];
+function seededRandom() {
+  let state = 17;
+  return () => (state = (Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+}
+
+function plot(canvas) {
+  const ctx = canvas.getContext('2d');
+  const xy = ([x,y]) => [260+47*x,180-47*y];
+  function path(points,color,width=1,dash=[]) {
+    ctx.beginPath();
+    points.forEach((point,i) => i ? ctx.lineTo(...xy(point)) : ctx.moveTo(...xy(point)));
+    ctx.strokeStyle=color; ctx.lineWidth=width; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function dot(point,label='',color=blue,shape='circle',offset=[8,-8]) {
+    const [x,y]=xy(point);
+    ctx.fillStyle=color; ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath();
+    if(shape==='square') ctx.fillRect(x-4,y-4,8,8);
+    else if(shape==='diamond') {
+      ctx.moveTo(x,y-6); ctx.lineTo(x+6,y); ctx.lineTo(x,y+6); ctx.lineTo(x-6,y);
+      ctx.closePath(); ctx.stroke();
+    } else { ctx.arc(x,y,4.5,0,2*Math.PI); ctx.fill(); }
+    ctx.font='bold 14px system-ui'; ctx.strokeStyle='white'; ctx.lineWidth=3;
+    ctx.strokeText(label,x+offset[0],y+offset[1]); ctx.fillText(label,x+offset[0],y+offset[1]);
+  }
+  function background() {
+    ctx.clearRect(0,0,520,360);
+    path([[-5.5,0],[5.5,0]],'#dce4e8');
+    path([[0,-3.8],[0,3.8]],'#dce4e8');
+    for(const level of [.18,.7,2,5,10,19,30,47]) {
+      const points=Array.from({length:121},(_,i) => {
+        const angle=i*Math.PI/60, dx=Math.sqrt(level)*Math.cos(angle);
+        return [1+dx,-.5+.4*dx+Math.sqrt(level/3)*Math.sin(angle)];
+      });
+      path(points,'#c7d8df');
+    }
+    const [x,y]=xy([1,-.5]);
+    ctx.fillStyle='#182632'; ctx.fillRect(x-6,y-1,12,2); ctx.fillRect(x-1,y-6,2,12);
+    ctx.font='14px system-ui'; ctx.fillText('x',500,172); ctx.fillText('y',268,17);
+  }
+  return {path,dot,background};
+}
+
+function differential() {
+  let random=seededRandom(), population=initial.slice(), next=population.slice(), i=0, generation=1, trial;
+  const reflect = (value,bound) => {
+    const offset=((value+bound)%(4*bound)+4*bound)%(4*bound);
+    return bound-Math.abs(offset-2*bound);
+  };
+  return {
+    step() {
+      const target=population[i], available=population.filter((_,index)=>index!==i);
+      const [a,b,c]=Array.from({length:3},()=>available.splice(Math.floor(random()*available.length),1)[0]);
+      const raw=a.map((value,j)=>value+.65*(b[j]-c[j]));
+      const mutant=[reflect(raw[0],5),reflect(raw[1],3.5)];
+      const forced=Math.floor(random()*2);
+      const mask=target.map((_,j)=>random()<.65 || j===forced);
+      const candidate=target.map((value,j)=>mask[j]?mutant[j]:value);
+      const accepted=f(candidate)<=f(target);
+      next[i]=accepted?candidate:target;
+      trial={a,b,c,target,mutant,candidate,accepted,mask,i,generation,reflected:raw.some((v,j)=>Math.abs(v-mutant[j])>1e-10)};
+      if(++i===population.length){population=next;next=population.slice();i=0;generation++;}
+    },
+    draw({background,path,dot}) {
+      background();
+      population.forEach(point=>dot(point));
+      if(trial){
+        const {a,b,c,target,mutant,candidate}=trial;
+        path([c,b],purple,1,[4,4]); path([a,mutant],purple,2,[5,3]);
+        for(const [point,label] of [[a,'a'],[b,'b'],[c,'c'],[target,'xᵢ']]) dot(point,label);
+        dot(mutant,'v',purple,'diamond',[8,16]); dot(candidate,'u',orange,'square',[-17,16]);
+      }
+    },
+    message() {
+      if(!trial) return 'Стартовая популяция из 8 точек. Мутация использует v = a + 0,65(b − c), а вероятность взять координату мутанта равна 0,65.';
+      const {generation,i,target,candidate,accepted,mask,reflected}=trial;
+      return 'Поколение '+generation+', точка '+(i+1)+' из 8. '+(reflected?'Мутант отражён от границы. ':'')+
+        'Из мутанта взято: '+mask.map((used,j)=>used?['x','y'][j]:null).filter(Boolean).join(' и ')+
+        '. f(xᵢ) = '+fmt(f(target))+', f(u) = '+fmt(f(candidate))+'. '+
+        (accepted?'Кандидат принят.':'Текущая точка сохранена.')+' Лучшее f среди отобранных точек: '+fmt(f(best(next)))+'.';
+    }
+  };
+}
+
+function nelderMead() {
+  let triangle=[[-3.4,2.4],[-1.4,2.5],[-2.4,.4]], previous, probes=[], center, iterations=0, action='';
+  return {
+    get done(){return Math.max(...triangle.map(p=>Math.hypot(p[0]-triangle[0][0],p[1]-triangle[0][1])))<.001;},
+    step() {
+      if(this.done) return;
+      previous=triangle.slice();
+      const [b,m,w]=triangle.slice().sort((a,b)=>f(a)-f(b));
+      center=line(b,m,.5);
+      const r=line(center,w,-1);
+      probes=[[r,'r']];
+      let replacement=r;
+      action='Принято отражение r.';
+      if(f(r)<f(b)){
+        const e=line(center,r,2);
+        probes.push([e,'e']);
+        if(f(e)<f(r)){replacement=e;action='Растяжение e улучшило отражение.';}
+      } else if(f(r)>=f(m)){
+        const outside=f(r)<f(w);
+        const contraction=line(center,outside?r:w,.5);
+        probes.push([contraction,'c']);
+        if(outside ? f(contraction)<=f(r) : f(contraction)<f(w)){
+          replacement=contraction;action=outside?'Принято внешнее сжатие c.':'Принято внутреннее сжатие c.';
+        }else{
+          triangle=[b,line(b,m,.5),line(b,w,.5)];
+          action='Сжатие отклонено. Две вершины приблизились к лучшей вдвое.';
+          iterations++;
+          return;
+        }
+      }
+      triangle=[b,m,replacement];
+      iterations++;
+    },
+    draw({background,path,dot}) {
+      background();
+      if(previous){
+        path([...previous,previous[0]],gray,1.5,[5,4]);
+        path([previous.slice().sort((a,b)=>f(b)-f(a))[0],probes[0][0]],orange,1,[4,4]);
+        dot(center,'центр',gray,'diamond');
+      }
+      path([...triangle,triangle[0]],blue,2.5);
+      triangle.forEach(p=>dot(p));
+      probes.forEach(([p,label],i)=>dot(p,label,orange,'square',[8,-8-9*i]));
+    },
+    message() {
+      const point=best(triangle);
+      const details=probes.map(([p,label])=>'f('+label+') = '+fmt(f(p))).join(', ');
+      return (iterations?'Итерация '+iterations+'. '+action+' '+details+'. ':'Стартовый симплекс состоит из трёх точек. ')+
+        'Лучшая вершина '+coords(point)+', f = '+fmt(f(point))+'.'+(this.done?' Симплекс стал меньше порога 0,001.':'');
+    }
+  };
+}
+
+function connect(id,create) {
+  const section=document.getElementById(id);
+  const graphics=plot(section.querySelector('canvas'));
+  const [step,play,reset]=section.querySelectorAll('button');
+  const status=section.querySelector('.status');
+  let model=create(), timer;
+  function pause(){clearInterval(timer);timer=undefined;play.textContent='Запустить';}
+  function render(){
+    model.draw(graphics);status.textContent=model.message();
+    if(model.done) pause();
+    step.disabled=play.disabled=!!model.done;
+  }
+  function advance(){model.step();render();}
+  step.onclick=()=>{pause();advance();};
+  play.onclick=()=>{
+    if(timer!==undefined){pause();return;}
+    play.textContent='Пауза';timer=setInterval(advance,850);advance();
+  };
+  reset.onclick=()=>{pause();model=create();render();};
+  render();
+}
+connect('de',differential);
+connect('nm',nelderMead);
+</script>
+</body>
+</html>

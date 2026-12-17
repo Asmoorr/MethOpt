@@ -18,6 +18,7 @@ type Mode = Literal["de", "nm", "hybrid"]
 INITIAL_POPULATION_SIZE = 48
 ARCHIVE_CELLS_PER_AXIS = 12
 SIMPLEX_TOLERANCE = 1e-13
+V4_DE_PERCENT = 12
 
 
 @dataclass(frozen=True)
@@ -28,12 +29,14 @@ class OptimizationSolver:
     :param seed: Начальное состояние генератора для воспроизводимого запуска.
     :param mode: Отдельный метод DE, NM или гибрид.
     :param version: Номер гибрида от 0 до 4.
+    :param de_budget: Экспериментальный лимит фазы DE в гибриде.
     """
 
     max_nfe: int = 10000
     seed: int | None = None
     mode: Mode = "hybrid"
     version: Version = 0
+    de_budget: int | None = None
 
     def solve(self, problem: OptimizationProblem) -> Solution:
         """Решает задачу с новым генератором и пустой историей."""
@@ -51,7 +54,7 @@ class OptimizationSolver:
                 state, 0, self.max_nfe, point=state.rng.random(2), step=0.08,
             )
         else:
-            _hybrid(state, self.max_nfe, self.version)
+            _hybrid(state, self.max_nfe, self.version, de_budget=self.de_budget)
         return state.solution()
 
 
@@ -369,9 +372,14 @@ def _refine_valley(
             right = (along(middle), middle)
 
 
-def _hybrid(state: RunState, max_nfe: int, version: Version) -> None:
+def _hybrid(
+    state: RunState, max_nfe: int, version: Version, *, de_budget: int | None = None,
+) -> None:
     """Распределяет бюджет между глобальным поиском и локальными заходами."""
-    de_limit = max(1, int(max_nfe * (0.7 if version == 3 else 0.6)))
+    de_percent = {3: 70, 4: V4_DE_PERCENT}.get(version, 60)
+    de_limit = max(1, max_nfe * de_percent // 100) if de_budget is None else de_budget
+    if not 1 <= de_limit <= max_nfe:
+        raise ValueError("DE budget must be within the total evaluation budget")
     archive = _differential_evolution(state, de_limit, max_nfe, version)
     neighbors = np.array([p for _, p in archive]) if version == 3 else None
     candidates = []
